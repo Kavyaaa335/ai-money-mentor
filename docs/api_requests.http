@@ -1,0 +1,105 @@
+### AI Money Mentor — Sample API Requests
+### Works with VS Code REST Client extension
+### Or copy curl commands to terminal
+
+@base = http://localhost:8000
+
+###
+# Health check
+GET {{base}}/
+
+###
+# POST /onboarding — Create user FIRE profile
+POST {{base}}/onboarding
+Content-Type: application/json
+
+{
+  "name": "Priya Sharma",
+  "age": 30,
+  "annual_income": 1800000,
+  "monthly_expenses": 75000,
+  "current_savings": 1500000,
+  "risk_tolerance": "moderate",
+  "target_retirement_age": 50
+}
+
+###
+# POST /fire-plan — Full FIRE projection
+POST {{base}}/fire-plan
+Content-Type: application/json
+
+{
+  "current_age": 30,
+  "target_retirement_age": 50,
+  "annual_expenses_in_retirement": 900000,
+  "current_portfolio_value": 1500000,
+  "monthly_contribution": 57740,
+  "expected_annual_return_percent": 12.0,
+  "withdrawal_strategy": "rule_of_25",
+  "inflation_rate_percent": 6.0
+}
+
+###
+# POST /fire-plan — Aggressive early retirement (age 45)
+POST {{base}}/fire-plan
+Content-Type: application/json
+
+{
+  "current_age": 28,
+  "target_retirement_age": 45,
+  "annual_expenses_in_retirement": 1200000,
+  "current_portfolio_value": 500000,
+  "monthly_contribution": 80000,
+  "expected_annual_return_percent": 12.0,
+  "withdrawal_strategy": "rule_of_30",
+  "inflation_rate_percent": 6.0
+}
+
+###
+# POST /tax-calculation — Salaried with all deductions
+POST {{base}}/tax-calculation
+Content-Type: application/json
+
+{
+  "gross_income": 1800000,
+  "filing_status": "single",
+  "pre_tax_deductions": 150000,
+  "itemized_deductions": 0,
+  "tax_year": 2024,
+  "state": "CA",
+  "long_term_capital_gains": 50000,
+  "qualified_dividends": 12000
+}
+
+###
+# POST /tax-calculation — High income comparison
+POST {{base}}/tax-calculation
+Content-Type: application/json
+
+{
+  "gross_income": 5000000,
+  "filing_status": "married_filing_jointly",
+  "pre_tax_deductions": 46000,
+  "itemized_deductions": 0,
+  "tax_year": 2024,
+  "state": "TX",
+  "long_term_capital_gains": 200000,
+  "qualified_dividends": 50000
+}
+
+# ─────────────────────────────────────────────
+# CURL equivalents (run from terminal)
+# ─────────────────────────────────────────────
+
+# Health check
+# curl http://localhost:8000/
+
+# Onboarding
+# curl -X POST http://localhost:8000/onboarding \
+#   -H "Content-Type: application/json" \
+#   -d '{"name":"Priya","age":30,"annual_income":1800000,"monthly_expenses":75000,"current_savings":1500000,"risk_tolerance":"moderate","target_retirement_age":50}'
+
+# FIRE Plan
+# curl -X POST http://localhost:8000/fire-plan \
+#   -H "Content-Type: application/json" \
+#   -d '{"current_age":30,"target_retirement_age":50,"annual_expenses_in_retirement":900000,"current_portfolio_value":1500000,"monthly_contribution":57740,"expected_annual_return_percent":12.0,"withdrawal_strategy":"rule_of_25","inflation_rate_percent":6.0}'

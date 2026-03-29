@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Money Mentor — ET Money</title>
+<style>
+  :root {
+    --et: #E8420B; --et2: #ff5722;
+    --bg: #f5f5f0; --card: #ffffff;
+    --text: #1a1a1a; --muted: #666;
+    --border: #e0ddd8; --green: #1a7a4a;
+    --blue: #1565c0; --amber: #d4700a;
+    --red: #c62828;
+    --radius: 12px; --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  nav { background: #fff; border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; gap: 16px; height: 56px; position: sticky; top: 0; z-index: 100; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; color: var(--et); letter-spacing: -0.5px; }
+  .logo-dot { width: 8px; height: 8px; background: var(--et); border-radius: 50%; }
+  .nav-badge { background: var(--et); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px; letter-spacing: 0.5px; }
+  .nav-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .nav-btn { background: none; border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px; font-size: 13px; cursor: pointer; color: var(--text); transition: all 0.15s; }
+  .nav-btn:hover { background: var(--bg); }
+  .nav-btn.primary { background: var(--et); border-color: var(--et); color: #fff; }
+  .nav-btn.primary:hover { background: var(--et2); }
+
+  .app { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 56px); }
+  .sidebar { background: #fff; border-right: 1px solid var(--border); padding: 20px 0; }
+  .main { padding: 28px; overflow-y: auto; }
+
+  .user-card { padding: 0 16px 20px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  .avatar { width: 48px; height: 48px; background: linear-gradient(135deg, var(--et), #ff8a65); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; margin-bottom: 10px; }
+  .user-name { font-weight: 600; font-size: 15px; }
+  .user-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .health-bar-wrap { margin-top: 10px; }
+  .health-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .health-label span:last-child { font-weight: 600; color: var(--amber); }
+  .health-bar { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .health-fill { height: 100%; background: linear-gradient(90deg, var(--et), var(--amber)); border-radius: 3px; transition: width 0.8s ease; }
+
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; cursor: pointer; font-size: 14px; color: var(--muted); border-left: 3px solid transparent; transition: all 0.15s; }
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+  .nav-item.active { background: #fff5f2; color: var(--et); border-left-color: var(--et); font-weight: 600; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .card-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .card-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+
+  .metric { background: var(--bg); border-radius: 10px; padding: 14px; }
+  .metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .metric-val { font-size: 22px; font-weight: 700; color: var(--text); }
+  .metric-val.green { color: var(--green); }
+  .metric-val.red { color: var(--red); }
+  .metric-val.amber { color: var(--amber); }
+
+  .score-ring-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .score-label { font-size: 11px; color: var(--muted); text-align: center; }
+  .score-val { font-size: 13px; font-weight: 700; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 13px; font-weight: 500; margin-bottom: 5px; display: block; color: var(--text); }
+  .form-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  input[type=range] { width: 100%; accent-color: var(--et); }
+  input[type=number], input[type=text], select, textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 14px; font-family: inherit; outline: none; background: #fff; color: var(--text);
+  }
+  input[type=number]:focus, input[type=text]:focus, select:focus, textarea:focus { border-color: var(--et); }
+  .range-val { font-size: 13px; font-weight: 600; color: var(--et); min-width: 72px; text-align: right; }
+  .slider-row { display: flex; align-items: center; gap: 10px; }
+  .slider-row input { flex: 1; }
+
+  .btn { padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+  .btn-primary { background: var(--et); color: #fff; }
+  .btn-primary:hover { background: var(--et2); }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: var(--bg); }
+  .btn-sm { padding: 6px 14px; font-size: 13px; border-radius: 6px; }
+  .btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+  .chat-wrap { display: flex; flex-direction: column; height: calc(100vh - 200px); }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 8px 0; display: flex; flex-direction: column; gap: 12px; }
+  .msg { display: flex; gap: 10px; align-items: flex-end; }
+  .msg.user { flex-direction: row-reverse; }
+  .msg-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .msg-avatar.ai { background: linear-gradient(135deg, var(--et), #ff8a65); color: #fff; }
+  .msg-avatar.user { background: var(--blue); color: #fff; }
+  .bubble { max-width: 75%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.5; }
+  .bubble.ai { background: #fff; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .bubble.user { background: var(--et); color: #fff; border-bottom-right-radius: 4px; }
+  .bubble ul { padding-left: 16px; margin-top: 6px; }
+
+  .result-box { background: #f0faf5; border: 1px solid #a8d5b8; border-radius: 10px; padding: 16px; margin-top: 16px; }
+  .result-box.warn { background: #fff8f0; border-color: #fbc97a; }
+  .result-row { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); gap: 12px; }
+  .result-row:last-child { border-bottom: none; }
+  .result-key { font-size: 13px; color: var(--muted); }
+  .result-val { font-size: 14px; font-weight: 600; }
+
+  .prog-bar { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .prog-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+
+  .step-dots { display: flex; gap: 6px; margin-bottom: 24px; }
+  .dot { width: 28px; height: 5px; border-radius: 3px; background: var(--border); transition: background 0.3s; }
+  .dot.active { background: var(--et); }
+  .dot.done { background: var(--green); }
+
+  .regime-card { border: 2px solid var(--border); border-radius: 10px; padding: 16px; transition: all 0.3s; }
+  .regime-card.winner { border-color: var(--green); background: #f0faf5; }
+  .winner-badge { background: var(--green); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 600; vertical-align: middle; margin-left: 6px; }
+
+  .goal-pill { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .goal-name { font-size: 13px; font-weight: 600; }
+  .goal-detail { font-size: 12px; color: var(--muted); }
+  .goal-sip { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--et); }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; gap: 12px; }
+  .section-title { font-size: 20px; font-weight: 700; }
+  .section-sub { font-size: 13px; color: var(--muted); }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; background: #fff5f2; color: var(--et);
+  }
+  .insight-list { display: flex; flex-direction: column; gap: 10px; }
+  .insight-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 8px; }
+  .insight-item.warn { background: #fff5f2; border-left: 3px solid var(--et); }
+  .insight-item.ok { background: #f0faf5; border-left: 3px solid var(--green); }
+  .insight-item.tip { background: #fff8f0; border-left: 3px solid var(--amber); }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  .fade-up { animation: fadeUp 0.35s ease-out; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .typing span { display: inline-block; width: 6px; height: 6px; background: var(--muted); border-radius: 50%; animation: pulse 1.2s infinite; margin-right: 3px; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @media (max-width: 900px) { .app { grid-template-columns: 1fr; } .sidebar { display: none; } .grid-6 { grid-template-columns: repeat(3,1fr); } }
+  @media (max-width: 600px) { .grid-2,.grid-3 { grid-template-columns: 1fr; } .grid-6 { grid-template-columns: repeat(2,1fr); } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="logo-dot"></div>ET Money</div>
+  <span class="nav-badge">AI MENTOR</span>
+  <div class="nav-right">
+    <button class="nav-btn" onclick="showPage('chat')">💬 Ask AI</button>
+    <button class="nav-btn primary" onclick="startOnboarding(true)">Get Started</button>
+  </div>
+</nav>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="user-card">
+      <div class="avatar" id="sidebar-avatar">?</div>
+      <div class="user-name" id="sidebar-name">Complete your profile</div>
+      <div class="user-meta" id="sidebar-meta">Start onboarding to unlock recommendations</div>
+      <div class="health-bar-wrap">
+        <div class="health-label"><span>Money Health</span><span id="score-display">0/100</span></div>
+        <div class="health-bar"><div class="health-fill" id="health-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="nav-item" data-page="dashboard" onclick="nav(this,'dashboard')"><span>📊</span>Dashboard</div>
+    <div class="nav-item" data-page="fire" onclick="nav(this,'fire')"><span>🔥</span>FIRE Planner</div>
+    <div class="nav-item" data-page="tax" onclick="nav(this,'tax')"><span>🧾</span>Tax Wizard</div>
+    <div class="nav-item" data-page="emergency" onclick="nav(this,'emergency')"><span>🛡️</span>Emergency Fund</div>
+    <div class="nav-item" data-page="chat" onclick="nav(this,'chat')"><span>💬</span>AI Mentor Chat</div>
+    <div class="nav-item" data-page="goals" onclick="nav(this,'goals')"><span>🎯</span>Goal Planner</div>
+  </aside>
+
+  <main class="main">
+    <div class="page" id="page-dashboard">
+      <div class="section-header">
+        <div>
+          <div class="section-title" id="dashboard-greeting">Welcome 👋</div>
+          <div class="section-sub" id="dashboard-subtitle">Complete onboarding to view your personalised dashboard</div>
+        </div>
+        <div class="btn-row" style="margin-top:0">
+          <button class="btn btn-outline btn-sm" onclick="startOnboarding(false)">Update Profile</button>
+          <button class="btn btn-outline btn-sm" onclick="resetApp()">Start Over</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Money Health Score</div>
+        <div class="card-sub">Live score based on your income, savings, expenses, emergency readiness and retirement progress</div>
+        <div class="grid-6">
+          <div class="score-ring-wrap"><div class="metric"><div class="metric-label">Emergency</div><div class="metric-val" id="score-emergency">0</div></div><div class="score-label">Emergency Fund</div></div>
+          <div class="score-ring-wrap"><div class="metric"><div class="metric-label">Savings</div><div class="metric-val" id="score-savings">0</div></div><div class="score-label">Savings Rate</div></div>
+          <div class="score-ring-wrap"><div class="metric"><div class="metric-label">Tax</div><div class="metric-val" id="score-tax">0</div></div><div class="score-label">Tax Efficiency</div></div>
+          <div class="score-ring-wrap"><div class="metric"><div class="metric-label">Retire</div><div class="metric-val" id="score-retirement">0</div></div><div class="score-label">Retirement Readiness</div></div>
+          <div class="score-ring-wrap"><div class="metric"><div class="metric-label">Cashflow</div><div class="metric-val" id="score-cashflow">0</div></div><div class="score-label">Surplus Health</div></div>
+          <div class="score-ring-wrap"><div class="metric"><div class="metric-label">Overall</div><div class="metric-val" id="score-overall-card">0</div></div><div class="score-label">Overall Score</div></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="card-title">AI Insights</div>
+          <div class="card-sub">Recommendations update instantly when profile values change</div>
+          <div class="insight-list" id="insights-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Monthly Cash Flow</div>
+          <div class="card-sub" id="cashflow-subtitle">Where your monthly income is going</div>
+          <div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Take-home income</span><span style="font-weight:600" id="cash-take-home">₹0</span></div>
+            <div style="height:20px;background:#e8f5e9;border-radius:4px;overflow:hidden;display:flex">
+              <div id="cash-invest-bar" style="width:0%;background:#1a7a4a;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:600">Inv</div>
+              <div id="cash-expense-bar" style="width:0%;background:#d4700a;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:600">Exp</div>
+              <div id="cash-surplus-bar" style="width:0%;background:#1565c0;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:600">Surplus</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--green)">● Investing / SIP</span><span style="font-weight:600;color:var(--green)" id="cash-invest">₹0</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--amber)">● Monthly Expenses</span><span style="font-weight:600" id="cash-expense">₹0</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--blue)">● Free Surplus</span><span style="font-weight:600" id="cash-surplus">₹0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Goal Progress Tracker</div>
+        <div class="card-sub">Auto-generated from your profile and current planner selections</div>
+        <div id="goal-tracker"></div>
+      </div>
+    </div>
+
+    <div class="page" id="page-fire">
+      <div class="section-header">
+        <div><div class="section-title">🔥 FIRE Path Planner</div><div class="section-sub">Results update live from your inputs and profile</div></div>
+        <span class="status-pill" id="fire-status-pill">Retirement planning in progress</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Your Inputs</div>
+          <div class="form-group">
+            <label class="form-label">Current Age</label>
+            <div class="slider-row"><input type="range" min="22" max="55" value="30" id="fire-age" oninput="updateFIRE()"><span class="range-val" id="fire-age-v">30</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Target Retirement Age</label>
+            <div class="slider-row"><input type="range" min="35" max="70" value="50" id="fire-ret" oninput="updateFIRE()"><span class="range-val" id="fire-ret-v">50</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Annual Expenses Today (₹)</label>
+            <div class="slider-row"><input type="range" min="200000" max="3000000" step="50000" value="900000" id="fire-exp" oninput="updateFIRE()"><span class="range-val" id="fire-exp-v">₹9L</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current Savings / Portfolio (₹)</label>
+            <div class="slider-row"><input type="range" min="0" max="10000000" step="100000" value="1500000" id="fire-sav" oninput="updateFIRE()"><span class="range-val" id="fire-sav-v">₹15L</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Expected SIP Return (% p.a.)</label>
+            <div class="slider-row"><input type="range" min="8" max="18" value="12" id="fire-ret2" oninput="updateFIRE()"><span class="range-val" id="fire-ret2-v">12%</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Inflation Rate (% p.a.)</label>
+            <div class="slider-row"><input type="range" min="4" max="10" value="6" id="fire-inf" oninput="updateFIRE()"><span class="range-val" id="fire-inf-v">6%</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">Your FIRE Number</div>
+            <div class="grid-2">
+              <div class="metric"><div class="metric-label">Corpus (today)</div><div class="metric-val" id="f-corp-today">₹0</div></div>
+              <div class="metric"><div class="metric-label">Corpus (inflation-adj)</div><div class="metric-val" id="f-corp-adj">₹0</div></div>
+              <div class="metric"><div class="metric-label">Monthly SIP needed</div><div class="metric-val red" id="f-sip">₹0</div></div>
+              <div class="metric"><div class="metric-label">Years to FIRE</div><div class="metric-val" id="f-years">0 yrs</div></div>
+              <div class="metric"><div class="metric-label">Savings grow to</div><div class="metric-val green" id="f-grown">₹0</div></div>
+              <div class="metric"><div class="metric-label">Shortfall</div><div class="metric-val red" id="f-short">₹0</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">AI Recommendation</div>
+            <div id="fire-advice" style="font-size:13px;color:var(--muted);line-height:1.6"></div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" onclick="showPage('chat')">Ask AI More</button>
+              <button class="btn btn-outline btn-sm" onclick="copyFireToGoal()">Use for Goal Plan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-tax">
+      <div class="section-header">
+        <div><div class="section-title">🧾 Tax Wizard</div><div class="section-sub">Old vs New regime — reacts to each deduction change</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Income & Deductions</div>
+          <div class="form-group">
+            <label class="form-label">Gross Annual Income (₹)</label>
+            <div class="slider-row"><input type="range" min="500000" max="5000000" step="50000" value="1800000" id="t-inc" oninput="updateTax()"><span class="range-val" id="t-inc-v">₹18L</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">80C Investments (PPF, ELSS, LIC)</label>
+            <div class="slider-row"><input type="range" min="0" max="150000" step="5000" value="150000" id="t-80c" oninput="updateTax()"><span class="range-val" id="t-80c-v">₹1.5L</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">80D Health Insurance</label>
+            <div class="slider-row"><input type="range" min="0" max="100000" step="5000" value="25000" id="t-80d" oninput="updateTax()"><span class="range-val" id="t-80d-v">₹25K</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">HRA Exemption</label>
+            <div class="slider-row"><input type="range" min="0" max="500000" step="10000" value="120000" id="t-hra" oninput="updateTax()"><span class="range-val" id="t-hra-v">₹1.2L</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">NPS 80CCD(1B)</label>
+            <div class="slider-row"><input type="range" min="0" max="50000" step="5000" value="50000" id="t-nps" oninput="updateTax()"><span class="range-val" id="t-nps-v">₹50K</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Home Loan Interest 24(b)</label>
+            <div class="slider-row"><input type="range" min="0" max="200000" step="10000" value="0" id="t-hl" oninput="updateTax()"><span class="range-val" id="t-hl-v">₹0</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="grid-2" style="margin-bottom:16px">
+            <div class="regime-card" id="old-card">
+              <div class="card-title">Old Regime <span id="old-badge"></span></div>
+              <div class="result-row"><span class="result-key">Total Deductions</span><span class="result-val" id="o-ded">₹0</span></div>
+              <div class="result-row"><span class="result-key">Taxable Income</span><span class="result-val" id="o-tax-inc">₹0</span></div>
+              <div class="result-row"><span class="result-key">Tax + Cess</span><span class="result-val" id="o-tax">₹0</span></div>
+              <div class="result-row"><span class="result-key">In-Hand/yr</span><span class="result-val" id="o-hand">₹0</span></div>
+            </div>
+            <div class="regime-card" id="new-card">
+              <div class="card-title">New Regime <span id="new-badge"></span></div>
+              <div class="result-row"><span class="result-key">Total Deductions</span><span class="result-val" id="n-ded">₹0</span></div>
+              <div class="result-row"><span class="result-key">Taxable Income</span><span class="result-val" id="n-tax-inc">₹0</span></div>
+              <div class="result-row"><span class="result-key">Tax + Cess</span><span class="result-val" id="n-tax">₹0</span></div>
+              <div class="result-row"><span class="result-key">In-Hand/yr</span><span class="result-val" id="n-hand">₹0</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" id="tax-verdict">Tax comparison</div>
+            <div id="tax-tips" style="font-size:13px;color:var(--muted);line-height:1.7;margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-emergency">
+      <div class="section-header">
+        <div><div class="section-title">🛡️ Emergency Fund Planner</div><div class="section-sub">Linked to your monthly expense inputs</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Your Numbers</div>
+          <div class="form-group">
+            <label class="form-label">Monthly Expenses (₹)</label>
+            <div class="slider-row"><input type="range" min="20000" max="300000" step="5000" value="75000" id="e-exp" oninput="updateEF()"><span class="range-val" id="e-exp-v">₹75K</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Months of Cover</label>
+            <div class="slider-row"><input type="range" min="3" max="12" value="6" id="e-months" oninput="updateEF()"><span class="range-val" id="e-months-v">6 months</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current Emergency Savings (₹)</label>
+            <div class="slider-row"><input type="range" min="0" max="2000000" step="50000" value="200000" id="e-cur" oninput="updateEF()"><span class="range-val" id="e-cur-v">₹2L</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Build fund in (months)</label>
+            <div class="slider-row"><input type="range" min="3" max="24" value="12" id="e-build" oninput="updateEF()"><span class="range-val" id="e-build-v">12 months</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Emergency Fund Status</div>
+          <div class="grid-2" style="margin-bottom:16px">
+            <div class="metric"><div class="metric-label">Fund Target</div><div class="metric-val" id="ef-target">₹0</div></div>
+            <div class="metric"><div class="metric-label">Already Saved</div><div class="metric-val green" id="ef-cur">₹0</div></div>
+            <div class="metric"><div class="metric-label">Gap Remaining</div><div class="metric-val red" id="ef-gap">₹0</div></div>
+            <div class="metric"><div class="metric-label">Monthly SIP Needed</div><div class="metric-val amber" id="ef-sip">₹0</div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>Funded so far</span><span id="ef-pct">0%</span></div>
+            <div class="prog-bar" style="height:12px"><div class="prog-fill" id="ef-prog" style="width:0%;background:var(--et)"></div></div>
+          </div>
+          <div style="margin-top:16px;padding:12px;background:#f0faf5;border-radius:8px;font-size:13px;color:var(--muted);line-height:1.6" id="ef-advice"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-chat">
+      <div class="section-header">
+        <div><div class="section-title">💬 AI Money Mentor</div><div class="section-sub">Answers are now based on your latest profile and planner values</div></div>
+      </div>
+      <div class="card chat-wrap">
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="btn-row">
+          <button class="btn btn-outline btn-sm" onclick="sendChipText('How do I start SIP?')">How do I start SIP?</button>
+          <button class="btn btn-outline btn-sm" onclick="sendChipText('What is FIRE?')">What is FIRE?</button>
+          <button class="btn btn-outline btn-sm" onclick="sendChipText('Old vs new tax regime?')">Old vs new tax regime?</button>
+          <button class="btn btn-outline btn-sm" onclick="sendChipText('How much term insurance?')">How much term insurance?</button>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chat-in" placeholder="Ask about SIPs, tax, FIRE, insurance..." onkeydown="if(event.key==='Enter')sendMsg()">
+          <button class="btn btn-primary" onclick="sendMsg()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-goals">
+      <div class="section-header">
+        <div><div class="section-title">🎯 Goal-Based Planner</div><div class="section-sub">Planner values now react to every goal input change</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Add a Life Goal</div>
+          <div class="form-group">
+            <label class="form-label">Goal Type</label>
+            <select id="g-type" onchange="updateGoal()">
+              <option>Retirement / FIRE</option>
+              <option selected>Home Down Payment</option>
+              <option>Child's Education</option>
+              <option>Wedding</option>
+              <option>Dream Vacation</option>
+              <option>Car Purchase</option>
+              <option>Start a Business</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Target Amount (₹)</label>
+            <div class="slider-row"><input type="range" min="100000" max="20000000" step="100000" value="2500000" id="g-amt" oninput="updateGoal()"><span class="range-val" id="g-amt-v">₹25L</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Time Horizon (years)</label>
+            <div class="slider-row"><input type="range" min="1" max="30" value="5" id="g-yr" oninput="updateGoal()"><span class="range-val" id="g-yr-v">5 years</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Already Saved (₹)</label>
+            <div class="slider-row"><input type="range" min="0" max="5000000" step="50000" value="0" id="g-saved" oninput="updateGoal()"><span class="range-val" id="g-saved-v">₹0</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" id="g-title">Home Down Payment</div>
+          <div class="grid-2" style="margin-bottom:14px">
+            <div class="metric"><div class="metric-label">Monthly SIP</div><div class="metric-val red" id="g-sip">₹0</div></div>
+            <div class="metric"><div class="metric-label">Total Invested</div><div class="metric-val" id="g-invested">₹0</div></div>
+            <div class="metric"><div class="metric-label">Corpus at Goal</div><div class="metric-val green" id="g-corpus">₹0</div></div>
+            <div class="metric"><div class="metric-label">Wealth Gained</div><div class="metric-val green" id="g-gain">₹0</div></div>
+          </div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.6;padding:12px;background:var(--bg);border-radius:8px" id="g-advice"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-onboarding">
+      <div class="section-header">
+        <div><div class="section-title">👋 Set Up Your Profile</div><div class="section-sub" id="onboarding-subtitle">Start from scratch and personalise your plan</div></div>
+      </div>
+      <div class="card" style="max-width:560px;margin:0 auto">
+        <div class="step-dots">
+          <div class="dot active" id="d1"></div><div class="dot" id="d2"></div><div class="dot" id="d3"></div><div class="dot" id="d4"></div><div class="dot" id="d5"></div>
+        </div>
+        <div id="ob-content">
+          <div class="card-title">Basic Details</div>
+          <div class="card-sub">These values will drive your dashboard, calculators and AI suggestions</div>
+          <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="ob-name" value="" placeholder="Enter your full name"></div>
+          <div class="form-group"><label class="form-label">Age</label><div class="slider-row"><input type="range" min="18" max="60" value="28" id="ob-age" oninput="document.getElementById('ob-age-v').textContent=this.value"><span class="range-val" id="ob-age-v">28</span></div></div>
+          <div class="form-group"><label class="form-label">Annual Income (CTC)</label><div class="slider-row"><input type="range" min="300000" max="10000000" step="100000" value="1200000" id="ob-inc" oninput="document.getElementById('ob-inc-v').textContent='₹'+fmt(this.value)"><span class="range-val" id="ob-inc-v">₹12L</span></div></div>
+          <div class="form-group"><label class="form-label">Monthly Expenses</label><div class="slider-row"><input type="range" min="10000" max="300000" step="5000" value="50000" id="ob-exp" oninput="document.getElementById('ob-exp-v').textContent='₹'+fmt(this.value)"><span class="range-val" id="ob-exp-v">₹50K</span></div></div>
+          <div class="form-group"><label class="form-label">Current Savings</label><div class="slider-row"><input type="range" min="0" max="10000000" step="100000" value="500000" id="ob-sav" oninput="document.getElementById('ob-sav-v').textContent='₹'+fmt(this.value)"><span class="range-val" id="ob-sav-v">₹5L</span></div></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="resetOnboardingForm()">Reset Form</button>
+          <button class="btn btn-outline" onclick="showPage('dashboard')">Skip</button>
+          <button class="btn btn-primary" onclick="finishOnboarding()">Save Profile & Calculate →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const DEFAULT_PROFILE = {
+  name: '',
+  age: 28,
+  annualIncome: 1200000,
+  monthlyExpenses: 50000,
+  currentSavings: 500000
+};
+
+let profile = { ...DEFAULT_PROFILE };
+let onboardingCompleted = false;
+let editingProfile = false;
+let currentPage = 'onboarding';
+let latestTaxResult = null;
+let latestFireResult = null;
+let latestGoalResult = null;
+let latestEmergencyResult = null;
+const CHAT_API_URL = "http://127.0.0.1:8000/chat";
+
+function fmt(n) {
+  n = parseFloat(n);
+  if (n >= 10000000) return (n / 10000000).toFixed(2).replace(/\.00$/, '') + 'Cr';
+  if (n >= 100000) return (n / 100000).toFixed(2).replace(/\.00$/, '') + 'L';
+  if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+  return Math.round(n).toString();
+}
+function fmtINR(n) { return '₹' + fmt(n); }
+function commas(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+function showPage(id) {
+  currentPage = id;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === id));
+}
+function nav(el, id) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  showPage(id);
+}
+function setOnboardingDots(step = 1, done = false) {
+  for (let i = 1; i <= 5; i++) {
+    const dot = document.getElementById('d' + i);
+    dot.className = 'dot';
+    if (done || i < step) dot.classList.add('done');
+    else if (i === step) dot.classList.add('active');
+  }
+}
+function resetOnboardingForm() {
+  document.getElementById('ob-name').value = '';
+  document.getElementById('ob-age').value = DEFAULT_PROFILE.age;
+  document.getElementById('ob-age-v').textContent = DEFAULT_PROFILE.age;
+  document.getElementById('ob-inc').value = DEFAULT_PROFILE.annualIncome;
+  document.getElementById('ob-inc-v').textContent = fmtINR(DEFAULT_PROFILE.annualIncome);
+  document.getElementById('ob-exp').value = DEFAULT_PROFILE.monthlyExpenses;
+  document.getElementById('ob-exp-v').textContent = fmtINR(DEFAULT_PROFILE.monthlyExpenses);
+  document.getElementById('ob-sav').value = DEFAULT_PROFILE.currentSavings;
+  document.getElementById('ob-sav-v').textContent = fmtINR(DEFAULT_PROFILE.currentSavings);
+  setOnboardingDots(1, false);
+}
+function fillOnboardingFormFromProfile() {
+  document.getElementById('ob-name').value = profile.name;
+  document.getElementById('ob-age').value = profile.age;
+  document.getElementById('ob-age-v').textContent = profile.age;
+  document.getElementById('ob-inc').value = profile.annualIncome;
+  document.getElementById('ob-inc-v').textContent = fmtINR(profile.annualIncome);
+  document.getElementById('ob-exp').value = profile.monthlyExpenses;
+  document.getElementById('ob-exp-v').textContent = fmtINR(profile.monthlyExpenses);
+  document.getElementById('ob-sav').value = profile.currentSavings;
+  document.getElementById('ob-sav-v').textContent = fmtINR(profile.currentSavings);
+}
+function startOnboarding(prefillExisting) {
+  editingProfile = !!(prefillExisting && onboardingCompleted);
+  document.getElementById('onboarding-subtitle').textContent = editingProfile
+    ? 'Update your profile and recalculate everything instantly'
+    : 'Start from scratch and personalise your plan';
+  if (editingProfile) fillOnboardingFormFromProfile();
+  else resetOnboardingForm();
+  setOnboardingDots(1, false);
+  showPage('onboarding');
+}
+function resetApp() {
+  profile = { ...DEFAULT_PROFILE };
+  onboardingCompleted = false;
+  editingProfile = false;
+  latestTaxResult = latestFireResult = latestGoalResult = latestEmergencyResult = null;
+  resetOnboardingForm();
+  hydrateFromProfile();
+  renderChatIntro();
+  showPage('onboarding');
+}
+function finishOnboarding() {
+  const name = document.getElementById('ob-name').value.trim();
+  profile = {
+    name: name || 'Investor',
+    age: +document.getElementById('ob-age').value,
+    annualIncome: +document.getElementById('ob-inc').value,
+    monthlyExpenses: +document.getElementById('ob-exp').value,
+    currentSavings: +document.getElementById('ob-sav').value
+  };
+  onboardingCompleted = true;
+  editingProfile = false;
+  setOnboardingDots(5, true);
+  hydrateFromProfile();
+  showPage('dashboard');
+}
+
+function hydrateFromProfile() {
+  document.getElementById('dashboard-greeting').textContent = onboardingCompleted
+    ? `Good to see you, ${profile.name.split(' ')[0]} 👋`
+    : 'Welcome 👋';
+  document.getElementById('dashboard-subtitle').textContent = onboardingCompleted
+    ? 'Your financial dashboard reflects your latest profile and planner inputs'
+    : 'Complete onboarding to view your personalised dashboard';
+
+  document.getElementById('sidebar-avatar').textContent = onboardingCompleted ? profile.name.charAt(0).toUpperCase() : '?';
+  document.getElementById('sidebar-name').textContent = onboardingCompleted ? profile.name : 'Complete your profile';
+  document.getElementById('sidebar-meta').textContent = onboardingCompleted
+    ? `Age ${profile.age} · ${fmtINR(profile.annualIncome)} income`
+    : 'Start onboarding to unlock recommendations';
+
+  document.getElementById('fire-age').value = profile.age;
+  document.getElementById('fire-ret').value = Math.max(profile.age + 15, 45);
+  document.getElementById('fire-exp').value = profile.monthlyExpenses * 12;
+  document.getElementById('fire-sav').value = profile.currentSavings;
+
+  document.getElementById('t-inc').value = clamp(profile.annualIncome, 500000, 5000000);
+
+  document.getElementById('e-exp').value = clamp(profile.monthlyExpenses, 20000, 300000);
+  document.getElementById('e-cur').value = clamp(Math.min(profile.currentSavings, profile.monthlyExpenses * 6), 0, 2000000);
+
+  if (+document.getElementById('g-saved').value === 0) {
+    document.getElementById('g-saved').value = clamp(Math.round(profile.currentSavings * 0.2 / 50000) * 50000, 0, 5000000);
+  }
+
+  updateTax();
+  updateEF();
+  updateGoal();
+  updateFIRE();
+  renderChatIntro();
+  renderDashboard();
+}
+
+function calcFIRE(age, retAge, annExp, curSav, sipRet, inf) {
+  const years = Math.max(0, retAge - age);
+  const months = years * 12;
+  const swr = 0.04;
+  const corpToday = annExp / swr;
+  const corpAdj = corpToday * Math.pow(1 + inf / 100, years);
+  const grown = curSav * Math.pow(1 + sipRet / 100, years);
+  const remaining = Math.max(0, corpAdj - grown);
+  const r = (sipRet / 100) / 12;
+  const fvFactor = r === 0 ? months : ((Math.pow(1 + r, months) - 1) / r) * (1 + r);
+  const sip = months > 0 && fvFactor > 0 ? remaining / fvFactor : 0;
+  return { years, corpToday, corpAdj, grown, sip, shortfall: remaining };
+}
+function updateFIRE() {
+  const age = +document.getElementById('fire-age').value;
+  const ret = +document.getElementById('fire-ret').value;
+  const exp = +document.getElementById('fire-exp').value;
+  const sav = +document.getElementById('fire-sav').value;
+  const retPct = +document.getElementById('fire-ret2').value;
+  const inf = +document.getElementById('fire-inf').value;
+
+  document.getElementById('fire-age-v').textContent = age;
+  document.getElementById('fire-ret-v').textContent = ret;
+  document.getElementById('fire-exp-v').textContent = fmtINR(exp);
+  document.getElementById('fire-sav-v').textContent = fmtINR(sav);
+  document.getElementById('fire-ret2-v').textContent = retPct + '%';
+  document.getElementById('fire-inf-v').textContent = inf + '%';
+
+  if (ret <= age) {
+    document.getElementById('fire-advice').textContent = 'Choose a retirement age greater than your current age.';
+    return;
+  }
+
+  latestFireResult = calcFIRE(age, ret, exp, sav, retPct, inf);
+  const r = latestFireResult;
+  document.getElementById('f-corp-today').textContent = fmtINR(r.corpToday);
+  document.getElementById('f-corp-adj').textContent = fmtINR(r.corpAdj);
+  document.getElementById('f-sip').textContent = commas(r.sip);
+  document.getElementById('f-years').textContent = r.years + ' yrs';
+  document.getElementById('f-grown').textContent = fmtINR(r.grown);
+  document.getElementById('f-short').textContent = fmtINR(r.shortfall);
+  document.getElementById('fire-status-pill').textContent = r.shortfall > 0 ? 'Gap to close before FIRE' : 'On track for FIRE';
+  document.getElementById('fire-advice').textContent = r.shortfall > 0
+    ? `To retire at ${ret}, you need about ${commas(r.sip)} per month for ${r.years} years. Your current savings may grow to ${fmtINR(r.grown)}, so the gap to your inflation-adjusted target of ${fmtINR(r.corpAdj)} is ${fmtINR(r.shortfall)}.`
+    : `Your current savings path is enough to meet your inflation-adjusted FIRE goal of ${fmtINR(r.corpAdj)}. You can reduce monthly contribution pressure and focus on tax-efficient investing.`;
+  renderDashboard();
+}
+function copyFireToGoal() {
+  document.getElementById('g-type').value = 'Retirement / FIRE';
+  document.getElementById('g-amt').value = Math.min(20000000, Math.round((latestFireResult?.corpAdj || 0) / 100000) * 100000 || 100000);
+  document.getElementById('g-yr').value = Math.max(1, latestFireResult?.years || 5);
+  document.getElementById('g-saved').value = Math.min(5000000, Math.round(profile.currentSavings / 50000) * 50000);
+  updateGoal();
+  showPage('goals');
+}
+
+function taxOld(ti) {
+  let t = 0;
+  if (ti > 1000000) t += (ti - 1000000) * 0.30;
+  if (ti > 500000) t += (Math.min(ti, 1000000) - 500000) * 0.20;
+  if (ti > 250000) t += (Math.min(ti, 500000) - 250000) * 0.05;
+  if (ti <= 500000) t = 0;
+  return t * 1.04;
+}
+function taxNew(ti) {
+  let t = 0;
+  const slabs = [[300000, 0], [700000, 0.05], [1000000, 0.10], [1200000, 0.15], [1500000, 0.20], [Infinity, 0.30]];
+  let prev = 0;
+  for (const [ceil, rate] of slabs) {
+    if (ti <= prev) break;
+    const taxableSlice = Math.max(0, Math.min(ti, ceil) - prev);
+    t += taxableSlice * rate;
+    prev = ceil;
+  }
+  if (ti <= 700000) t = 0;
+  return t * 1.04;
+}
+function updateTax() {
+  const inc = +document.getElementById('t-inc').value;
+  const c80c = Math.min(+document.getElementById('t-80c').value, 150000);
+  const c80d = +document.getElementById('t-80d').value;
+  const hra = +document.getElementById('t-hra').value;
+  const nps = Math.min(+document.getElementById('t-nps').value, 50000);
+  const hl = Math.min(+document.getElementById('t-hl').value, 200000);
+
+  document.getElementById('t-inc-v').textContent = fmtINR(inc);
+  document.getElementById('t-80c-v').textContent = fmtINR(c80c);
+  document.getElementById('t-80d-v').textContent = fmtINR(c80d);
+  document.getElementById('t-hra-v').textContent = fmtINR(hra);
+  document.getElementById('t-nps-v').textContent = fmtINR(nps);
+  document.getElementById('t-hl-v').textContent = fmtINR(hl);
+
+  const oldDed = 50000 + c80c + c80d + hra + nps + hl;
+  const oldTI = Math.max(0, inc - oldDed);
+  const oldTax = taxOld(oldTI);
+  const newDed = 75000;
+  const newTI = Math.max(0, inc - newDed);
+  const newTax = taxNew(newTI);
+
+  latestTaxResult = { income: inc, oldDed, oldTI, oldTax, newDed, newTI, newTax, savings: Math.abs(oldTax - newTax), newWins: newTax < oldTax };
+
+  document.getElementById('o-ded').textContent = fmtINR(oldDed);
+  document.getElementById('o-tax-inc').textContent = fmtINR(oldTI);
+  document.getElementById('o-tax').textContent = commas(oldTax);
+  document.getElementById('o-hand').textContent = fmtINR(inc - oldTax);
+  document.getElementById('n-ded').textContent = fmtINR(newDed);
+  document.getElementById('n-tax-inc').textContent = fmtINR(newTI);
+  document.getElementById('n-tax').textContent = commas(newTax);
+  document.getElementById('n-hand').textContent = fmtINR(inc - newTax);
+
+  document.getElementById('old-card').classList.toggle('winner', !latestTaxResult.newWins);
+  document.getElementById('new-card').classList.toggle('winner', latestTaxResult.newWins);
+  document.getElementById('old-badge').innerHTML = !latestTaxResult.newWins ? '<span class="winner-badge">SAVE MORE</span>' : '';
+  document.getElementById('new-badge').innerHTML = latestTaxResult.newWins ? '<span class="winner-badge">SAVE MORE</span>' : '';
+  document.getElementById('tax-verdict').textContent = `💡 ${latestTaxResult.newWins ? 'New' : 'Old'} Regime saves you ${commas(latestTaxResult.savings)} per year`;
+
+  const extraRoom80c = Math.max(0, 150000 - c80c);
+  document.getElementById('tax-tips').innerHTML = `
+    <strong>Live recommendations:</strong><br>
+    ${extraRoom80c > 0 ? `• You still have ${fmtINR(extraRoom80c)} room left under 80C.<br>` : '• You are fully utilising your 80C bucket.<br>'}
+    • ${hl > 0 ? 'Home loan interest is improving the old regime outcome.' : 'If you add home-loan interest later, old regime may become more attractive.'}<br>
+    • ${latestTaxResult.newWins ? 'Your current deduction mix is still not enough to beat the simplicity of the new regime.' : 'Your deductions are strong enough to justify the old regime.'}
+  `;
+  renderDashboard();
+}
+
+function updateEF() {
+  const exp = +document.getElementById('e-exp').value;
+  const months = +document.getElementById('e-months').value;
+  const cur = +document.getElementById('e-cur').value;
+  const build = +document.getElementById('e-build').value;
+
+  document.getElementById('e-exp-v').textContent = fmtINR(exp);
+  document.getElementById('e-months-v').textContent = months + ' months';
+  document.getElementById('e-cur-v').textContent = fmtINR(cur);
+  document.getElementById('e-build-v').textContent = build + ' months';
+
+  const target = exp * months;
+  const gap = Math.max(0, target - cur);
+  const r = 0.07 / 12;
+  const fvFactor = ((Math.pow(1 + r, build) - 1) / r) * (1 + r);
+  const sip = gap > 0 ? gap / fvFactor : 0;
+  const pct = target > 0 ? Math.min(100, Math.round(cur / target * 100)) : 0;
+
+  latestEmergencyResult = { exp, months, cur, build, target, gap, sip, pct };
+
+  document.getElementById('ef-target').textContent = fmtINR(target);
+  document.getElementById('ef-cur').textContent = fmtINR(cur);
+  document.getElementById('ef-gap').textContent = fmtINR(gap);
+  document.getElementById('ef-sip').textContent = commas(sip);
+  document.getElementById('ef-pct').textContent = pct + '%';
+  document.getElementById('ef-prog').style.width = pct + '%';
+  document.getElementById('ef-prog').style.background = pct >= 100 ? 'var(--green)' : pct >= 60 ? 'var(--amber)' : 'var(--et)';
+  document.getElementById('ef-advice').innerHTML = pct >= 100
+    ? '<strong style="color:var(--green)">Fully funded.</strong><br>Your emergency corpus is ready. Keep it in liquid funds, sweep FD or high-yield savings.'
+    : `<strong style="color:var(--amber)">Still building.</strong><br>You need ${fmtINR(gap)} more. Saving ${commas(sip)} monthly for ${build} months will get you there.`;
+  renderDashboard();
+}
+
+function updateGoal() {
+  const amt = +document.getElementById('g-amt').value;
+  const yr = +document.getElementById('g-yr').value;
+  const saved = +document.getElementById('g-saved').value;
+  const type = document.getElementById('g-type').value;
+
+  document.getElementById('g-amt-v').textContent = fmtINR(amt);
+  document.getElementById('g-yr-v').textContent = yr + ' years';
+  document.getElementById('g-saved-v').textContent = fmtINR(saved);
+  document.getElementById('g-title').textContent = type;
+
+  const months = yr * 12;
+  const r = 0.12 / 12;
+  const grown = saved * Math.pow(1.12, yr);
+  const remaining = Math.max(0, amt - grown);
+  const fvFactor = ((Math.pow(1 + r, months) - 1) / r) * (1 + r);
+  const sip = remaining > 0 ? remaining / fvFactor : 0;
+  const invested = sip * months;
+  const corpus = grown + invested * 1.12;
+  const gain = Math.max(0, amt - invested);
+
+  latestGoalResult = { amt, yr, saved, type, sip, invested, corpus, gain };
+
+  document.getElementById('g-sip').textContent = commas(sip);
+  document.getElementById('g-invested').textContent = fmtINR(invested);
+  document.getElementById('g-corpus').textContent = fmtINR(amt);
+  document.getElementById('g-gain').textContent = fmtINR(gain);
+
+  const advices = {
+    'Retirement / FIRE': 'Long horizon: use index funds + flexi cap funds and increase SIPs with every salary hike.',
+    'Home Down Payment': yr <= 3 ? 'Use hybrid + debt funds, because capital protection matters more in short timelines.' : 'Use flexi cap + hybrid and shift to debt one year before the goal.',
+    "Child's Education": 'Stay equity-heavy in early years and de-risk gradually in the final 3 years.',
+    'Wedding': 'Keep short timelines in debt or liquid funds. Avoid equity if the wedding is within 2 years.',
+    'Dream Vacation': 'A recurring deposit or liquid fund is enough. This is a consumption goal, not a return-maximising goal.',
+    'Car Purchase': 'For 1-3 years, avoid equity. Use debt mutual funds or FDs.',
+    'Start a Business': 'Split between liquid reserves and growth assets so cash is available when you need it.'
+  };
+  document.getElementById('g-advice').textContent = advices[type] || 'Use diversified funds aligned to your horizon.';
+  renderDashboard();
+}
+
+function calculateMoneyHealth() {
+  const annualExpenses = profile.monthlyExpenses * 12;
+  const savingsRate = profile.annualIncome > 0 ? (profile.annualIncome - annualExpenses) / profile.annualIncome : 0;
+  const emergencyScore = latestEmergencyResult ? latestEmergencyResult.pct : 0;
+  const savingsScore = clamp(Math.round(Math.max(0, savingsRate) * 200), 0, 100);
+  const taxScore = latestTaxResult ? clamp(Math.round((1 - Math.min(latestTaxResult.oldTax, latestTaxResult.newTax) / latestTaxResult.income) * 100), 0, 100) : 0;
+  const retirementScore = latestFireResult
+    ? clamp(Math.round((latestFireResult.grown / Math.max(latestFireResult.corpAdj, 1)) * 100), 0, 100)
+    : 0;
+  const monthlyTakeHome = latestTaxResult ? Math.min(latestTaxResult.income - Math.min(latestTaxResult.oldTax, latestTaxResult.newTax), profile.annualIncome) / 12 : profile.annualIncome / 12;
+  const monthlySurplus = monthlyTakeHome - profile.monthlyExpenses;
+  const cashflowScore = clamp(Math.round((monthlySurplus / Math.max(monthlyTakeHome, 1)) * 100 + 50), 0, 100);
+  const overall = Math.round((emergencyScore + savingsScore + taxScore + retirementScore + cashflowScore) / 5);
+
+  return { emergencyScore, savingsScore, taxScore, retirementScore, cashflowScore, overall, monthlyTakeHome, monthlySurplus };
+}
+
+function renderInsights(health) {
+  const insights = [];
+  if (!onboardingCompleted) {
+    insights.push({ cls: 'warn', icon: '📝', title: 'Profile not completed', text: 'Finish onboarding to personalise all recommendations and keep results in sync.' });
+  } else {
+    insights.push({
+      cls: health.emergencyScore >= 80 ? 'ok' : 'warn',
+      icon: health.emergencyScore >= 80 ? '✅' : '⚠️',
+      title: health.emergencyScore >= 80 ? 'Emergency fund looks healthy' : 'Emergency fund needs work',
+      text: latestEmergencyResult
+        ? `${fmtINR(latestEmergencyResult.cur)} saved against a ${fmtINR(latestEmergencyResult.target)} target.`
+        : 'Set your monthly expense and emergency savings values.'
+    });
+    insights.push({
+      cls: latestTaxResult && latestTaxResult.savings > 0 ? 'tip' : 'ok',
+      icon: '💡',
+      title: 'Tax plan stays live',
+      text: latestTaxResult
+        ? `${latestTaxResult.newWins ? 'New' : 'Old'} regime is currently better by ${commas(latestTaxResult.savings)}.`
+        : 'Adjust deductions to compare regimes.'
+    });
+    insights.push({
+      cls: latestFireResult && latestFireResult.shortfall > 0 ? 'warn' : 'ok',
+      icon: '🔥',
+      title: 'Retirement goal reacts to your numbers',
+      text: latestFireResult
+        ? latestFireResult.shortfall > 0
+          ? `Current FIRE gap is ${fmtINR(latestFireResult.shortfall)}.`
+          : 'You are currently on track for your target retirement age.'
+        : 'Set retirement age and savings to estimate your FIRE path.'
+    });
+  }
+
+  document.getElementById('insights-list').innerHTML = insights.map(item => `
+    <div class="insight-item ${item.cls}">
+      <span style="font-size:18px">${item.icon}</span>
+      <div><div style="font-size:13px;font-weight:600">${item.title}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">${item.text}</div></div>
+    </div>
+  `).join('');
+}
+
+function renderGoalTracker() {
+  const goals = [
+    {
+      icon: '🔥',
+      name: 'FIRE',
+      detail: latestFireResult ? `Target ${fmtINR(latestFireResult.corpAdj)} · ${latestFireResult.years} years left` : 'Configure your FIRE plan',
+      target: latestFireResult ? latestFireResult.corpAdj : 1,
+      current: profile.currentSavings,
+      sip: latestFireResult ? latestFireResult.sip : 0,
+      color: 'var(--et)'
+    },
+    {
+      icon: '🎯',
+      name: latestGoalResult ? latestGoalResult.type : 'Custom Goal',
+      detail: latestGoalResult ? `Target ${fmtINR(latestGoalResult.amt)} · ${latestGoalResult.yr} years` : 'Set up a goal',
+      target: latestGoalResult ? latestGoalResult.amt : 1,
+      current: latestGoalResult ? latestGoalResult.saved : 0,
+      sip: latestGoalResult ? latestGoalResult.sip : 0,
+      color: 'var(--blue)'
+    },
+    {
+      icon: '🛡️',
+      name: 'Emergency Fund',
+      detail: latestEmergencyResult ? `Target ${fmtINR(latestEmergencyResult.target)} · ${latestEmergencyResult.months} months cover` : 'Set up emergency cover',
+      target: latestEmergencyResult ? latestEmergencyResult.target : 1,
+      current: latestEmergencyResult ? latestEmergencyResult.cur : 0,
+      sip: latestEmergencyResult ? latestEmergencyResult.sip : 0,
+      color: 'var(--green)'
+    }
+  ];
+
+  document.getElementById('goal-tracker').innerHTML = goals.map(goal => {
+    const pct = Math.min(100, Math.round((goal.current / Math.max(goal.target, 1)) * 100));
+    return `
+      <div class="goal-pill">
+        <span style="font-size:18px">${goal.icon}</span>
+        <div><div class="goal-name">${goal.name}</div><div class="goal-detail">${goal.detail}</div></div>
+        <div class="goal-sip">${commas(goal.sip)}/mo</div>
+      </div>
+      <div style="padding:0 12px 12px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px"><span>Progress</span><span>${fmtINR(goal.current)} / ${fmtINR(goal.target)}</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${goal.color}"></div></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderDashboard() {
+  const health = calculateMoneyHealth();
+  document.getElementById('score-display').textContent = `${health.overall}/100`;
+  document.getElementById('health-fill').style.width = `${health.overall}%`;
+  document.getElementById('score-emergency').textContent = health.emergencyScore;
+  document.getElementById('score-savings').textContent = health.savingsScore;
+  document.getElementById('score-tax').textContent = health.taxScore;
+  document.getElementById('score-retirement').textContent = health.retirementScore;
+  document.getElementById('score-cashflow').textContent = health.cashflowScore;
+  document.getElementById('score-overall-card').textContent = health.overall;
+
+  document.getElementById('cash-take-home').textContent = commas(health.monthlyTakeHome);
+  document.getElementById('cash-invest').textContent = latestFireResult ? commas(latestFireResult.sip) : '₹0';
+  document.getElementById('cash-expense').textContent = commas(profile.monthlyExpenses);
+  document.getElementById('cash-surplus').textContent = commas(Math.max(0, health.monthlySurplus));
+
+  const incomeBase = Math.max(health.monthlyTakeHome, 1);
+  const investPct = Math.min(100, Math.round(((latestFireResult?.sip || 0) / incomeBase) * 100));
+  const expensePct = Math.min(100 - investPct, Math.round((profile.monthlyExpenses / incomeBase) * 100));
+  const surplusPct = Math.max(0, 100 - investPct - expensePct);
+  document.getElementById('cash-invest-bar').style.width = investPct + '%';
+  document.getElementById('cash-expense-bar').style.width = expensePct + '%';
+  document.getElementById('cash-surplus-bar').style.width = surplusPct + '%';
+  document.getElementById('cash-invest-bar').textContent = investPct ? `Inv ${investPct}%` : '';
+  document.getElementById('cash-expense-bar').textContent = expensePct ? `Exp ${expensePct}%` : '';
+  document.getElementById('cash-surplus-bar').textContent = surplusPct ? `Sur ${surplusPct}%` : '';
+
+  renderInsights(health);
+  renderGoalTracker();
+}
+
+function buildChatContextSummary() {
+  const lines = [];
+  if (latestFireResult) {
+    lines.push(`FIRE target: ${fmtINR(latestFireResult.corpAdj)}, SIP needed: ${commas(latestFireResult.sip)}, shortfall: ${fmtINR(latestFireResult.shortfall)}.`);
+  }
+  if (latestTaxResult) {
+    lines.push(`${latestTaxResult.newWins ? 'New' : 'Old'} regime currently better by ${commas(latestTaxResult.savings)} per year.`);
+  }
+  if (latestEmergencyResult) {
+    lines.push(`Emergency fund target: ${fmtINR(latestEmergencyResult.target)}, currently saved: ${fmtINR(latestEmergencyResult.cur)}.`);
+  }
+  if (latestGoalResult) {
+    lines.push(`Current goal: ${latestGoalResult.type}, target: ${fmtINR(latestGoalResult.amt)}, monthly SIP: ${commas(latestGoalResult.sip)}.`);
+  }
+  return lines.join(' ');
+}
+
+async function getDynamicReply(msg) {
+  if (!onboardingCompleted) {
+    return "Start onboarding first and I will use your actual profile as context for Claude.";
+  }
+
+  try {
+    const response = await fetch(CHAT_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: msg,
+        profile: {
+          name: profile.name,
+          age: profile.age,
+          annual_income: profile.annualIncome,
+          monthly_expenses: profile.monthlyExpenses,
+          current_savings: profile.currentSavings
+        },
+        context_summary: buildChatContextSummary()
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Chat API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data.used_fallback
+      ? `${data.reply}\n\n[Using fallback mode — add Claude API key to backend .env for live Claude responses.]`
+      : data.reply;
+  } catch (error) {
+    return "I could not reach the backend chat service. Start the FastAPI server on http://127.0.0.1:8000 and add your Anthropic API key in `backend/.env` to enable Claude-powered mentor replies.";
+  }
+}
+function addMsg(text, from) {
+  const wrap = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `msg ${from} fade-up`;
+  div.innerHTML = `<div class="msg-avatar ${from}">${from === 'ai' ? 'ET' : (onboardingCompleted ? profile.name.charAt(0).toUpperCase() : 'U')}</div><div class="bubble ${from}">${text}</div>`;
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+function addTyping() {
+  const wrap = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ai fade-up';
+  div.id = 'typing-msg';
+  div.innerHTML = '<div class="msg-avatar ai">ET</div><div class="bubble ai typing"><span></span><span></span><span></span></div>';
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+async function sendMsg() {
+  const input = document.getElementById('chat-in');
+  const text = input.value.trim();
+  if (!text) return;
+  addMsg(text, 'user');
+  input.value = '';
+  addTyping();
+  const reply = await getDynamicReply(text);
+  document.getElementById('typing-msg')?.remove();
+  addMsg(reply, 'ai');
+}
+function sendChipText(text) {
+  document.getElementById('chat-in').value = text;
+  sendMsg();
+}
+function renderChatIntro() {
+  const wrap = document.getElementById('chat-messages');
+  wrap.innerHTML = '';
+  addMsg(
+    onboardingCompleted
+      ? `Namaste ${profile.name.split(' ')[0]}! I am synced with your latest profile — age ${profile.age}, income ${fmtINR(profile.annualIncome)}, savings ${fmtINR(profile.currentSavings)}. Your questions will be sent to the backend Claude integration with this profile as system context.`
+      : 'Namaste! Start onboarding, then run the FastAPI backend with a Claude API key to enable profile-aware mentor replies.',
+    'ai'
+  );
+}
+
+resetApp();
+</script>
+</body>
+</html>
